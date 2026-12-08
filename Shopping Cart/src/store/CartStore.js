@@ -1,8 +1,8 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
+
 
 export const useCartStore = create(
-    persist(
+    
         (set) => ({
 
             cart: [],
@@ -25,5 +25,5 @@ export const useCartStore = create(
         {
             name: "cart-storage"
         }
-    )
+    
 )

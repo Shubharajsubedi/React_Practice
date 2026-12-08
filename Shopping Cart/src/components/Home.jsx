@@ -2,13 +2,15 @@
 
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import FetchProducts from "./FetchProducts"
+
 import Navbar from "./Navbar"
+import NavbarForPages from "./NavbarForPages"
+import useLoginStore from "../store/LoginStore"
 
 const Home = () => {
 
     const [search, setSearch] = useState("")
-
+    const loginUser = useLoginStore((state) => state.login);
 
    
     const categories = [
@@ -44,7 +46,7 @@ const Home = () => {
 
         <div className="min-h-screen bg-gray-50">
 
-            <Navbar/>
+            {loginUser?<NavbarForPages/> :<Navbar/>}
             
 
             <section className="bg-linear-to-r from-blue-600 to-indigo-700 text-white">
@@ -103,7 +105,7 @@ const Home = () => {
                             <div className="mt-6">
 
                                 <Link
-                                    to="/customer"
+                                    to="/login"
                                     className="inline-block bg-yellow-400
                                     hover:bg-yellow-300 text-gray-900
                                     font-bold px-8 py-3 rounded-lg
@@ -225,7 +227,7 @@ const Home = () => {
                     </div>
 
 
-                    <FetchProducts/>
+                   
 
                 </div>
 

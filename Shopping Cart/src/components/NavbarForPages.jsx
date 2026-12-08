@@ -132,7 +132,7 @@ const NavbarForPages = () => {
 
                     <li>
                         <Link
-                            to="/purchased"
+                            to="/setting"
                             className="
                                 font-medium
                                 text-gray-600
@@ -140,7 +140,7 @@ const NavbarForPages = () => {
                                 hover:text-purple-700
                             "
                         >
-                            Purchsed Goods
+                            Setting
                         </Link>
                     </li>
 

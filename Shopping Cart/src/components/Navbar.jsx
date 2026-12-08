@@ -29,10 +29,10 @@ const Navbar = () => {
           </Link>
 
           <Link
-            to="/services"
+            to="/Profile"
             className="font-medium text-gray-600 transition hover:text-blue-600"
           >
-            <li>Services</li>
+            <li>Profile</li>
           </Link>
 
           <Link

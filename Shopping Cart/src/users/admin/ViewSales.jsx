@@ -1,6 +1,6 @@
 import usePayStore from "../../store/PayStore";
 import { useEffect, useState } from "react";
-import { getUsers } from "../../api/UsersApi";
+import { getUsers } from "../../api/Usersdata";
 
 const ViewSales = () => {
    

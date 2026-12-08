@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { getUser, updateUsers } from "../../api/UsersApi"
+import { getUser, updateUsers } from "../../api/Usersdata"
 import { useParams, useNavigate } from "react-router-dom"
 
 const EditCustomer = () => {

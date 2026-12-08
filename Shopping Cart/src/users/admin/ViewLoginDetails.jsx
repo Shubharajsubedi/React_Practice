@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react"
-import { deleteUsers, getUsers } from "../../api/UsersApi"
+import { deleteUsers, getUsers } from "../../api/Usersdata"
 import { useSearchParams } from "react-router-dom"
 import {  Link} from "react-router-dom"
 

@@ -1,4 +1,4 @@
-import FetchProducts from "../../components/FetchProducts"
+
 import NavbarForPages from "../../components/NavbarForPages"
 
 const CustomerDashboard = () => {
@@ -6,7 +6,7 @@ const CustomerDashboard = () => {
     <>
       <NavbarForPages/>
 
-      <FetchProducts/>
+     
     </>
     
   )
