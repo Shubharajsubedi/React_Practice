@@ -2,25 +2,47 @@
 import useLoginStore from "../../store/LoginStore";
 import NavbarAdmin from "../../components/NavbarAdmin";
 import { useNavigate } from "react-router-dom";
+import api from "../../api/Usersdata";
+import { useEffect, useState } from "react";
 
-const AdminDashboard = () => {
-
-    // Get the currently logged-in user from Zustand
-    const { user } = useLoginStore();
+const AdminDashboard = ({user}) => {
+    
     const navigate = useNavigate();
+    const [totaluser, setUser] = useState([]);
+    const [loading, setLoading] = useState(true);
+    
+    
+        useEffect(() => {
+            const fetchData = async () => {
+                try {
+                    const res = await api.get("/auth/users");
+                    
+                    setUser(res.data.users);
+                } catch (error) {
+                    console.log("Error while loading profile data:", error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+    
+            fetchData();
+        }, []);
+    
+        if (loading) {
+            return <p>Loading profile...</p>;
+        }
+    
+    
 
     return (
         <div className="min-h-screen bg-gray-100">
 
-            {/* Admin Navigation Bar */}
+            
             <NavbarAdmin />
 
-            {/* Main Dashboard Container */}
+           
             <main className="p-6 md:p-8">
 
-                {/* =========================
-                    WELCOME SECTION
-                ========================== */}
                 <div className="mb-8">
 
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
@@ -50,7 +72,7 @@ const AdminDashboard = () => {
                                 </p>
 
                                 <h2 className="text-3xl font-bold text-gray-800 mt-2">
-                                    120
+                                    {totaluser.length}
                                 </h2>
                             </div>
 

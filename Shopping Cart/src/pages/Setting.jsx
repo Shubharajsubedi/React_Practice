@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import  { useEffect, useState } from "react";
 import api from "../api/Usersdata";
 import ProfilePicture from "../components/ProfilePicture";
 import ForgotPassword from "./ForgotPassword";

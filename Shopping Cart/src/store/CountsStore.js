@@ -1,43 +1,17 @@
 import { create } from "zustand";
 
-const useCountStore = create((set) => ({
+export const useCartStore = create((set, get) => ({
+  cart: [],
 
-    counts: {},
+  addToCart: (product) => {
+    
+    if (get().cart.some((p) => p.id === product.id)) return false;
+    set((state) => ({ cart: [...state.cart, product] }));
+    return true;
+  },
 
-    increament: (id) => {
+  removeFromCart: (id) =>
+    set((state) => ({ cart: state.cart.filter((p) => p.id !== id) })),
 
-        set((state) => {
-
-            const currentQuantity = state.counts[id] || 1;
-
-            return {
-                counts: {
-                    ...state.counts,
-                    [id]: currentQuantity + 1
-                }
-            };
-        });
-    },
-
-    decreament: (id) => {
-
-        set((state) => {
-
-            const quantity = state.counts[id] || 1;
-
-            if (quantity <= 1) {
-                return state;
-            }
-
-            return {
-                counts: {
-                    ...state.counts,
-                    [id]: quantity - 1
-                }
-            };
-        });
-    }
-
+  clearCart: () => set({ cart: [] }),
 }));
-
-export default useCountStore;

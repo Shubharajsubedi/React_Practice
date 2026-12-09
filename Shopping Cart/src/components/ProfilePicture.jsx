@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import NavbarForPages from "./NavbarForPages";
+
 import useProfileStore from "../store/ProfilePictureStore";
 
 
@@ -62,7 +62,7 @@ const Profile = () => {
 
     return (
         <>     
-
+           
                 <div className="mx-auto mt-10 max-w-xl rounded-xl bg-white p-8 shadow-md">
 
                     <h1 className="mb-6 text-2xl font-bold">

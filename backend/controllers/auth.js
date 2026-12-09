@@ -167,3 +167,48 @@ export const getme = async (req, res) => {
         user: req.user
     });
 };
+
+//delete users 
+export const deleteUser = async (req,res) => {
+    try {
+        const userId = req.user.id;
+        const deluser = await pool.query(
+            "DELETE FROM users WHERE id = $1 RETURNING id",
+            [userId]
+        )
+
+        if(deluser.rows.length === 0 ){
+            return res.status(400).json({
+                message:"User with this is not found."
+            })
+        }
+        res.clearCookie("token", cookieOptions)
+        
+    } catch (error) {
+      console.log("Error while deleting the user",error) 
+      return res.status(500).json({
+        message: "Server error while deleting the user."
+      }) 
+    }
+}
+
+
+//getall users 
+export const getAll = async(req,res) => {
+    try {
+        const fetechUsers = await pool.query(
+            "SELECT id,username,email,role,created_at from users ORDER BY created_at DESC"
+        );
+
+       return res.status(200).json({
+        message: "User fetched successfully.",
+        users:fetechUsers.rows
+       });
+       
+    } catch (error) {
+       console.log("error while loading login details",error) 
+       return res.status(500).json({
+         message: "Internal Server error while fetching User "
+       }) 
+    }
+}

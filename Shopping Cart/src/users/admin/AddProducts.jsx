@@ -1,118 +1,211 @@
-import { useState } from "react"
-import { createProducts } from "../../api/ProductsApi"
-import NavbarAdmin from "../../components/NavbarAdmin"
-import FetchProducts from "../../components/FetchProducts"
 
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+// import { useNavigate } from "react-router-dom";
+import api from "../../api/Usersdata";
+import GetProducts from "./GetProducts";
 
-const AddProducts = () => {
-    const [productname,setProductname]=useState("")
-    const [productprice,setProductprice]= useState("")
-   
+const CreateProduct = () => {
+    // const navigate = useNavigate();
 
-    const [productdetails, setProductdetails]=useState([])
-    
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const createProduct = async(e) => {
-      e.preventDefault()
-      const payload = {
-            productname,
-            productprice,
-           
-          }
-      try {
-        const res = await createProducts(payload)
-        console.log(res.data)
-        setProductdetails([...productdetails,res.data])
-        
-        setProductname("")
-        setProductprice("")
-        
+    // React Hook Form
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset
+    } = useForm();
 
-        
-      } catch (error) {
-        console.log(error)
-      }
-    }
-    
-  return (
-    <>
-  <NavbarAdmin />
+    // Submit product to backend
+    const onSubmit = async (data) => {
+        try {
+            setLoading(true);
+            setError("");
 
-  <main className="min-h-screen bg-gray-50 px-6 py-10">
-    <div className="mx-auto max-w-6xl">
+            // Create FormData because we are uploading an image
+            const formData = new FormData();
 
-      <div className="mb-10 text-center">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Add New Products
-        </h1>
-        <p className="mt-2 text-gray-500">
-          Add your products and manage them from here.
-        </p>
-      </div>
+            formData.append("name", data.name);
+            formData.append("price", data.price);
+            formData.append("stock", data.stock);
+            formData.append("productImage", data.productImage[0]);
 
-      <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 shadow-md">
-        <h2 className="mb-6 text-2xl font-semibold text-gray-800">
-          Product Details
-        </h2>
+            // Send product to Express backend
+            const response = await api.post(
+                "/upload/addproducts",
+                formData
+            );
 
-        <form onSubmit={createProduct} className="space-y-5">
+            alert(response.data.message);
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Product Name
-            </label>
+            reset();
 
-            <input
-              type="text"
-              value={productname}
-              onChange={(e) => setProductname(e.target.value)}
-              placeholder="Enter product name"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
-            />
-          </div>
+            // Navigate to products page
+            // navigate("/upload/getproducts");
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Product Price
-            </label>
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Failed to upload product."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
-            <input
-              type="number"
-              value={productprice}
-              onChange={(e) => setProductprice(e.target.value)}
-              placeholder="Enter product price"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
-            />
-          </div>
+    return (
+        <div className="min-h-screen bg-gray-100 p-6">
 
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white transition hover:bg-purple-700 hover:shadow-lg"
-          >
-            Add Product
-          </button>
+            <div className="mx-auto max-w-lg rounded-xl bg-white p-8 shadow">
 
-        </form>
-      </div>
+                <h1 className="mb-6 text-2xl font-bold text-gray-800">
+                    Create Product
+                </h1>
 
-      <div className="mt-12 rounded-2xl bg-white p-8 shadow-md">
-        <div className="mb-6 border-b border-gray-200 pb-4">
-          <h2 className="text-2xl font-bold text-gray-900">
-            Available Products
-          </h2>
+                {error && (
+                    <p className="mb-4 rounded bg-red-100 p-3 text-red-600">
+                        {error}
+                    </p>
+                )}
 
-          <p className="mt-1 text-sm text-gray-500">
-            Products currently available for users.
-          </p>
+                <form
+                    onSubmit={handleSubmit(onSubmit)}
+                    className="space-y-5"
+                >
+
+                    {/* Product name */}
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Product Name
+                        </label>
+
+                        <input
+                            type="text"
+                            placeholder="Enter product name"
+                            className="w-full rounded border p-3"
+                            {...register("name", {
+                                required: "Product name is required"
+                            })}
+                        />
+
+                        {errors.name && (
+                            <p className="text-sm text-red-500">
+                                {errors.name.message}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Product price */}
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Product Price
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="Enter price"
+                            className="w-full rounded border p-3"
+                            {...register("price", {
+                                required: "Price is required",
+                                min: {
+                                    value: 0,
+                                    message: "Price cannot be negative"
+                                },
+                                validate: value =>
+                                    Number.isInteger(Number(value)) ||
+                                    "Price must be a whole number"
+                            })}
+                        />
+
+                        {errors.price && (
+                            <p className="text-sm text-red-500">
+                                {errors.price.message}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Product stock */}
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Product Stock
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            placeholder="Enter stock"
+                            className="w-full rounded border p-3"
+                            {...register("stock", {
+                                required: "Stock is required",
+                                min: {
+                                    value: 0,
+                                    message: "Stock cannot be negative"
+                                },
+                                validate: value =>
+                                    Number.isInteger(Number(value)) ||
+                                    "Stock must be a whole number"
+                            })}
+                        />
+
+                        {errors.stock && (
+                            <p className="text-sm text-red-500">
+                                {errors.stock.message}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Product image */}
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Product Image
+                        </label>
+
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="w-full rounded border p-3"
+                            {...register("productImage", {
+                                required: "Product image is required",
+                                validate: {
+                                    fileType: files =>
+                                        ["image/jpeg", "image/png", "image/webp"].includes(files?.[0]?.type) ||
+                                        "Only JPG, PNG and WEBP are allowed",
+
+                                    fileSize: files =>
+                                        files?.[0]?.size <= 5 * 1024 * 1024 ||
+                                        "Image must be smaller than 5MB"
+                                }
+                            })}
+                        />
+
+                        {errors.productImage && (
+                            <p className="text-sm text-red-500">
+                                {errors.productImage.message}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Submit */}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full rounded bg-purple-600 p-3 font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+                    >
+                        {loading ? "Uploading..." : "Create Product"}
+                    </button>
+
+                </form>
+            </div>
+
+            <GetProducts/>
         </div>
+    );
+};
 
-        <FetchProducts />
-      </div>
-
-    </div>
-  </main>
-</>
-  )
-}
-
-export default AddProducts
+export default CreateProduct;

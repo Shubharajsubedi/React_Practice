@@ -38,6 +38,9 @@ const ForgotPassword = () => {
         </div>
 
         <div>
+            {error && (
+                <p class className= "text-red-400 flex items-center justify-center font-semibold">{error}</p>
+            )}
             <form onSubmit={handleSubmit(handleForgetPw)}>
                 <label >Email :</label>
                 <input type="email"

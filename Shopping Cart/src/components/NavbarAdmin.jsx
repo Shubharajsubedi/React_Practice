@@ -36,7 +36,7 @@ const handleLogut = () => {
         </Link>
 
         <Link
-          to="/logindetails"
+          to="/viewlogindetails"
           className="font-medium text-gray-600 transition hover:text-blue-600"
         >
           <li>View Login Details</li>

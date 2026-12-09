@@ -10,9 +10,7 @@ const allowedTypes = {
 export const validateImage = async (req, res, next) => {
     try {
         if (!req.file) {
-            return res.status(400).json({
-                message: "Please select an image."
-            });
+            return next();
         }
 
         const detectedType = await fileTypeFromBuffer(req.file.buffer);
@@ -23,7 +21,7 @@ export const validateImage = async (req, res, next) => {
             });
         }
 
-        req.validateImageTypes = {
+        req.validateImageType = {
             ext: allowedTypes[detectedType.mime],
             mime: detectedType.mime
         };

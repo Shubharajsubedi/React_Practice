@@ -29,10 +29,10 @@ const Navbar = () => {
           </Link>
 
           <Link
-            to="/Profile"
+            to="/feedback"
             className="font-medium text-gray-600 transition hover:text-blue-600"
           >
-            <li>Profile</li>
+            <li>Feedback</li>
           </Link>
 
           <Link
@@ -44,6 +44,13 @@ const Navbar = () => {
         </ul>
 
         <div className="flex items-center gap-3">
+
+          <Link to="/forgot-password">
+            <button className="rounded-full bg-purple-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-purple-700 hover:shadow-md">
+              Forgot Password
+            </button>
+          </Link>
+
           <Link to="/register">
             <button className="rounded-full bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 hover:shadow-md">
               Register

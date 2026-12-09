@@ -1,93 +1,38 @@
 
 import { useEffect, useState } from "react"
-import { deleteUsers, getUsers } from "../../api/Usersdata"
-import { useSearchParams } from "react-router-dom"
 import {  Link} from "react-router-dom"
+import api from "../../api/Usersdata";
+
 
 const ViewLoginDetails = () => {
-
+     const [user, setUser] = useState([]);
+     const [loading, setLoading] = useState(true);
     
-    const [users, setUsers] = useState([])
-
-    const [searchParams, setSearchParams] = useSearchParams()
-
-    const query = searchParams.get("q") || ""
-
-    const [searchterm, setSearchterm] = useState(query)
-
-  
-   
-    useEffect(() => {
-
-        const fetchLoginDetails = async () => {
-
-            try {
-
-                const res = await getUsers()
-
-                
-                setUsers(res.data)
-
-            } catch (error) {
-
-                console.log("Error occurred:", error)
-
-            }
+    
+        useEffect(() => {
+            const fetchData = async () => {
+                try {
+                    const res = await api.get("/auth/users");
+                    
+                    setUser(res.data.users);
+                } catch (error) {
+                    console.log("Error while loading profile data:", error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+    
+            fetchData();
+        }, []);
+    
+        if (loading) {
+            return <p>Loading profile...</p>;
         }
-
-        fetchLoginDetails()
-
-    }, [])
-
-
     
 
-    // =========================
-    // SEARCH
-    // =========================
-    const handleSearch = (e) => {
-
-        e.preventDefault()
-
-        // Put search value into URL
-        setSearchParams({
-            q: searchterm
-        })
-    }
 
 
-    // =========================
-    // FILTER USERS
-    // =========================
-    const filteredUsers = users.filter((usr) =>
-        usr.role?.toLowerCase()
-            .includes(query.toLowerCase()) || usr.username?.toLowerCase().includes(query.toLowerCase())
-    )
 
-
-    // =========================
-    // DELETE USER
-    // =========================
-    const deleteUser = async (id) => {
-
-        try {
-
-            const res = await deleteUsers(id)
-
-            console.log(res.data)
-
-            // Remove deleted user from frontend
-            setUsers(
-                users.filter((sls) => sls.id !== id)
-            )
-
-        } catch (error) {
-
-            console.log(error)
-
-        }
-    }
-     
 
     return (
 
@@ -128,7 +73,7 @@ const ViewLoginDetails = () => {
 
 
                     <form
-                        onSubmit={handleSearch}
+                        
                         className="flex flex-col gap-4 md:flex-row md:items-end"
                     >
 
@@ -143,10 +88,7 @@ const ViewLoginDetails = () => {
 
                             <input
                                 type="text"
-                                value={searchterm}
-                                onChange={(e) =>
-                                    setSearchterm(e.target.value)
-                                }
+                              
                                 placeholder="e.g. customer, manager, admin"
                                 className="
                                     w-full
@@ -171,6 +113,7 @@ const ViewLoginDetails = () => {
                         {/* Search Button */}
                         <button
                             type="submit"
+
                             className="
                                 rounded-lg
                                 bg-blue-600
@@ -190,15 +133,7 @@ const ViewLoginDetails = () => {
                         {/* Cancel Button */}
                         <button
                             type="button"
-                            onClick={() => {
-
-                                // Remove URL search parameter
-                                setSearchParams({})
-
-                                // Clear input
-                                setSearchterm("")
-
-                            }}
+                         
                             className="
                                 rounded-lg
                                 border
@@ -217,6 +152,8 @@ const ViewLoginDetails = () => {
                         </button>
 
                     </form>
+
+
 
                 </div>
 
@@ -248,7 +185,7 @@ const ViewLoginDetails = () => {
                             </h2>
 
                             <p className="mt-1 text-sm text-gray-500">
-                                Total users: {filteredUsers.length}
+                                Total users: {user.length}
                             </p>
 
                         </div>
@@ -343,6 +280,19 @@ const ViewLoginDetails = () => {
                                         Role
                                     </th>
 
+                                    <th className="
+                                        px-6
+                                        py-4
+                                        text-center
+                                        text-xs
+                                        font-semibold
+                                        uppercase
+                                        tracking-wider
+                                        text-gray-500
+                                     ">
+                                        Created At
+                                    </th>
+
 
                                     <th className="
                                         px-6
@@ -367,7 +317,7 @@ const ViewLoginDetails = () => {
                             ================================= */}
                             <tbody className="divide-y divide-gray-100 bg-white">
 
-                                {filteredUsers.map((sls) => (
+                                {user.map((sls) => (
 
                                     <tr
                                         key={sls.id}
@@ -445,7 +395,7 @@ const ViewLoginDetails = () => {
                                             whitespace-nowrap
                                             px-6
                                             py-4
-                                        ">
+                                         ">
 
                                             <span
                                                 className="
@@ -460,6 +410,30 @@ const ViewLoginDetails = () => {
                                                 "
                                             >
                                                 {sls.role}
+                                            </span>
+
+                                        </td>
+
+                                        
+                                        <td className="
+                                            whitespace-nowrap
+                                            px-6
+                                            py-4
+                                         ">
+
+                                            <span
+                                                className="
+                                                    inline-flex
+                                                    rounded-full
+                                                    bg-blue-100
+                                                    px-3
+                                                    py-1
+                                                    text-xs
+                                                    font-semibold
+                                                    text-blue-700
+                                                "
+                                             >
+                                                {sls.created_at}
                                             </span>
 
                                         </td>
@@ -496,9 +470,7 @@ const ViewLoginDetails = () => {
 
                                                 {/* DELETE BUTTON */}
                                                 <button
-                                                    onClick={() =>
-                                                        deleteUser(sls.id)
-                                                    }
+                                                  
                                                     className="
                                                         rounded-lg
                                                         bg-red-100
@@ -526,7 +498,7 @@ const ViewLoginDetails = () => {
                                 {/* =================================
                                     NO USERS MESSAGE
                                 ================================= */}
-                                {filteredUsers.length === 0 && (
+                                {user && (
 
                                     <tr>
 

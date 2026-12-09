@@ -8,6 +8,7 @@ import path from "path";
 import authRoutes from "./routes/auth.js";
 import uploadRoutes from "./routes/upload.js";
 
+
 dotenv.config();
 
 const app = express();
@@ -26,6 +27,8 @@ app.use("/uploads", express.static(
 
 app.use("/auth", authRoutes);
 app.use("/upload", uploadRoutes);
+
+
 
 const PORT = process.env.PORT || 5000;
 
