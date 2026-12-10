@@ -1,5 +1,7 @@
 import { create } from "zustand"
+import { persist } from "zustand/middleware";
 const useCountStore = create(
+    
     (set) => ({
         productCount: [],
 
@@ -71,7 +73,7 @@ const useCountStore = create(
         }
 
 
-    })
-)
+    }))
+
 
 export default useCountStore;

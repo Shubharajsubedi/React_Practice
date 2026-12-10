@@ -16,6 +16,8 @@ import ViewLoginDetails from "./users/admin/ViewLoginDetails.jsx";
 import AddProducts from "./users/admin/AddProducts.jsx";
 import GetProducts from "./users/admin/GetProducts.jsx";
 import AddtoCart from "./users/customer/AddtoCart.jsx";
+import About from "./components/About.jsx";
+import Contactus from "./components/Contactus.jsx";
 
 
 const App = () => {
@@ -49,7 +51,9 @@ const App = () => {
         <Router>
             <Routes>
                 <Route path="/" element={<LandingPage />} />
-                <Route path="/home" element={<Home />} />
+                <Route path="/home" element={<Home user={user}/>} />
+                <Route path="/aboutus" element = {<About/>}/>
+                <Route path="/contactus" element = {<Contactus/>}/>
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/customer" element = {<CustomerDashboard/>}/>

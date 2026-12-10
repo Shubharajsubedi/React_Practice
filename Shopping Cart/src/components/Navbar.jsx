@@ -22,7 +22,7 @@ const Navbar = () => {
           </Link>
 
           <Link
-            to="/about"
+            to="/aboutus"
             className="font-medium text-gray-600 transition hover:text-blue-600"
           >
             <li>About</li>

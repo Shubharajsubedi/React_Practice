@@ -5,20 +5,18 @@ import useLoginStore from "../store/LoginStore"
 
 const NavbarForPages = () => {
 
-    // Get logout function from Zustand
     const loggingout = useLoginStore((state) => state.logout)
 
-    // Used for navigation
+    
     const navigate = useNavigate()
 
 
-    // Logout function
+   
     const handleLogout = () => {
 
-        // Clear logged-in user from Zustand
+       
         loggingout()
 
-        // Go back to login page
         navigate("/login")
     }
 
@@ -47,9 +45,7 @@ const NavbarForPages = () => {
             ">
 
 
-                {/* =========================
-                    LOGO
-                ========================= */}
+           
 
                 <div className="
                     text-xl
@@ -58,22 +54,19 @@ const NavbarForPages = () => {
                 ">
                     Login Authentication
                 </div>
-
-
-                {/* =========================
-                    NAVIGATION LINKS
-                ========================= */}
-
+              
                 <ul className="
                     hidden
                     items-center
                     gap-8
                     md:flex
                 ">
+                    
+
 
                     <li>
                         <Link
-                            to="/home"
+                            to="/getproducts"
                             className="
                                 font-medium
                                 text-gray-600
@@ -81,29 +74,14 @@ const NavbarForPages = () => {
                                 hover:text-purple-700
                             "
                         >
-                            Home
+                            Products
                         </Link>
                     </li>
 
 
                     <li>
                         <Link
-                            to="/about"
-                            className="
-                                font-medium
-                                text-gray-600
-                                transition
-                                hover:text-purple-700
-                            "
-                        >
-                            About
-                        </Link>
-                    </li>
-
-
-                    <li>
-                        <Link
-                            to="/cart"
+                            to="/carts"
                             className="
                                 font-medium
                                 text-gray-600
@@ -118,7 +96,7 @@ const NavbarForPages = () => {
 
                     <li>
                         <Link
-                            to="/contact-us"
+                            to="/contactus"
                             className="
                                 font-medium
                                 text-gray-600

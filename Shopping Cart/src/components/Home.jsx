@@ -5,12 +5,11 @@ import { Link } from "react-router-dom"
 
 import Navbar from "./Navbar"
 import NavbarForPages from "./NavbarForPages"
-import useLoginStore from "../store/LoginStore"
 
-const Home = () => {
+const Home = ({user}) => {
 
     const [search, setSearch] = useState("")
-    const loginUser = useLoginStore((state) => state.login);
+    
 
    
     const categories = [
@@ -46,7 +45,7 @@ const Home = () => {
 
         <div className="min-h-screen bg-gray-50">
 
-            {loginUser?<NavbarForPages/> :<Navbar/>}
+            <Navbar/>
             
 
             <section className="bg-linear-to-r from-blue-600 to-indigo-700 text-white">

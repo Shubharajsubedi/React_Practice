@@ -7,6 +7,7 @@ import path from "path";
 
 import authRoutes from "./routes/auth.js";
 import uploadRoutes from "./routes/upload.js";
+import stripeRoutes from "./routes/stripe.js";
 
 
 dotenv.config();
@@ -27,6 +28,7 @@ app.use("/uploads", express.static(
 
 app.use("/auth", authRoutes);
 app.use("/upload", uploadRoutes);
+app.use("/payment",stripeRoutes);
 
 
 

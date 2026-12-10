@@ -1,69 +1,48 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useCartStore } from "../../store/CartStore";
-import usePayStore from "../../store/PayStore";
+
+import NavbarForPages from "../../components/NavbarForPages";
+import api from "../../api/Usersdata";
 
 const AddtoCart = () => {
-  const { cart, removeFromCart } = useCartStore();
-  const { viewSales } = usePayStore();
-  const navigate = useNavigate();
+  const cart = useCartStore((s) => s.cart);
+  const setQuantity = useCartStore((s) => s.setQuantity);
+  const removeFromCart = useCartStore((s) => s.removeFromCart);
 
-  // { [productId]: quantity }
-  const [count, setCount] = useState({});
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState("");
 
-  const getQuantity = (id) => count[id] || 1;
+  const getTotal = (pdt) => Number(pdt.price) * pdt.quantity;
+  const grandTotal = cart.reduce((sum, pdt) => sum + getTotal(pdt), 0);
 
-  const Increament = (pdt) => {
-    setCount((prev) => {
-      const qnty = prev[pdt.id] || 1;
-      if (qnty >= pdt.stock) return prev; // can't exceed stock
-      return { ...prev, [pdt.id]: qnty + 1 };
-    });
-  };
+  const handlePay = async () => {
+    if (paying) return;
+    setPaying(true);
+    setError("");
 
-  const Decreament = (id) => {
-    setCount((prev) => {
-      const qnty = prev[id] || 1;
-      if (qnty <= 1) return prev;
-      return { ...prev, [id]: qnty - 1 };
-    });
-  };
+    try {
+      // Send only id + quantity. The server looks up the real price.
+      const items = cart.map((pdt) => ({
+        id: pdt.id,
+        quantity: pdt.quantity,
+      }));
 
-  const getTotal = (pdt) => Number(pdt.price) * getQuantity(pdt.id);
+      const response = await api.post("/payment", { items });
 
-  const grandtotal = cart.reduce((sum, pdt) => sum + getTotal(pdt), 0);
-
-  const handleRemove = (id) => {
-    removeFromCart(id);
-    // Drop the leftover quantity for the removed item
-    setCount((prev) => {
-      const { [id]: _removed, ...rest } = prev;
-      return rest;
-    });
-  };
-
-  const handlePay = () => {
-    if (cart.length === 0) return;
-
-    const purchasedItems = cart.map((pdt) => {
-      const quantity = getQuantity(pdt.id);
-
-      return {
-        ...pdt,
-        // keep the old field names so PayStore / purchased page still work
-        productname: pdt.name,
-        productprice: Number(pdt.price),
-        quantity,
-        totalprice: Number(pdt.price) * quantity,
-      };
-    });
-
-    viewSales(purchasedItems);
-    navigate("/purchased");
+      // Redirect to Stripe Checkout
+      window.location.href = response.data.url;
+    } catch (err) {
+      console.error("Payment error:", err.response?.data || err.message);
+      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+      setPaying(false);
+    }
+    // No setPaying(false) on success: the page is navigating away.
   };
 
   return (
     <div className="mx-auto my-8 max-w-5xl px-4 font-sans text-gray-800">
+      <NavbarForPages />
+
       <h2 className="mb-6 text-2xl font-bold text-gray-900">Shopping Cart</h2>
 
       {cart.length === 0 ? (
@@ -75,10 +54,7 @@ const AddtoCart = () => {
               <thead className="border-b-2 border-gray-200 bg-gray-50">
                 <tr>
                   {["Name", "Unit Price", "Quantity", "Total Price"].map((h) => (
-                    <th
-                      key={h}
-                      className="px-6 py-4 font-semibold uppercase text-gray-600"
-                    >
+                    <th key={h} className="px-6 py-4 font-semibold uppercase text-gray-600">
                       {h}
                     </th>
                   ))}
@@ -89,57 +65,57 @@ const AddtoCart = () => {
               </thead>
 
               <tbody className="divide-y divide-gray-200">
-                {cart.map((pdt) => {
-                  const quantity = getQuantity(pdt.id);
+                {cart.map((pdt) => (
+                  <tr key={pdt.id}>
+                    <td className="px-6 py-3">{pdt.name}</td>
+                    <td className="px-6 py-3">${Number(pdt.price).toFixed(2)}</td>
 
-                  return (
-                    <tr key={pdt.id}>
-                      <td className="px-6 py-3">{pdt.name}</td>
-                      <td className="px-6 py-3">Rs. {pdt.price}</td>
+                    <td className="px-6 py-3">
+                      <button
+                        onClick={() => setQuantity(pdt.id, pdt.quantity - 1)}
+                        disabled={pdt.quantity <= 1}
+                        className="border px-3 disabled:opacity-40"
+                      >
+                        -
+                      </button>
+                      <span className="px-3">{pdt.quantity}</span>
+                      <button
+                        onClick={() => setQuantity(pdt.id, pdt.quantity + 1)}
+                        disabled={pdt.quantity >= pdt.stock}
+                        className="border px-3 disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </td>
 
-                      <td className="px-6 py-3">
-                        <button
-                          onClick={() => Decreament(pdt.id)}
-                          className="border px-3"
-                        >
-                          -
-                        </button>
-                        <span className="px-3">{quantity}</span>
-                        <button
-                          onClick={() => Increament(pdt)}
-                          disabled={quantity >= pdt.stock}
-                          className="border px-3 disabled:opacity-40"
-                        >
-                          +
-                        </button>
-                      </td>
+                    <td className="px-6 py-3 font-semibold">
+                      ${getTotal(pdt).toFixed(2)}
+                    </td>
 
-                      <td className="px-6 py-3 font-semibold">
-                        Rs. {getTotal(pdt)}
-                      </td>
-
-                      <td className="px-6 py-3 text-center">
-                        <button
-                          onClick={() => handleRemove(pdt.id)}
-                          className="rounded border px-3 py-1 text-red-600 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                    <td className="px-6 py-3 text-center">
+                      <button
+                        onClick={() => removeFromCart(pdt.id)}
+                        className="rounded border px-3 py-1 text-red-600 hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
 
+          {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+
           <div className="mt-6 flex items-center justify-between">
-            <h3 className="text-lg font-bold">Total Price: Rs. {grandtotal}</h3>
+            <h3 className="text-lg font-bold">Total Price: ${grandTotal.toFixed(2)}</h3>
             <button
               onClick={handlePay}
-              className="rounded bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700"
+              disabled={paying}
+              className="rounded bg-green-600 px-6 py-2 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Pay
+              {paying ? "Redirecting..." : "Pay"}
             </button>
           </div>
         </>
